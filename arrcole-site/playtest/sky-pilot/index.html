@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sky Pilot — local playtest</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23111'/><rect x='7' y='2' width='2' height='12' fill='%23f3f0e6'/><rect x='2' y='7' width='12' height='2' fill='%23f3f0e6'/></svg>" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <p class="kicker">arr_cade · cabinet 01 · local playtest</p>
+      <h1>SKY PILOT</h1>
+      <p class="lede">
+        A vertical flyer. Shoot the incoming waves, then the level boss. Shoot
+        the labeled crates to restore health, raise damage, or change weapon
+        style. This build is for tuning before the game is added to the site.
+      </p>
+      <div class="rule" aria-hidden="true"></div>
+
+      <article class="cabinet" aria-label="Sky Pilot playtest cabinet">
+        <header class="marquee">
+          <span>CAB 01</span>
+          <span>SKY PILOT</span>
+        </header>
+        <div class="bezel">
+          <canvas id="game" width="480" height="720" tabindex="0"></canvas>
+        </div>
+        <footer class="footer">
+          <span>ARROWS / WASD MOVE</span>
+          <span>SPACE FIRE</span>
+        </footer>
+      </article>
+
+      <section class="help">
+        <div>P pauses. Enter or Space starts. Shoot HP, DMG, and WPN crates.</div>
+        <div>
+          Level length, boss types, and environments live in
+          <code>levels.js</code>. Edit that file and reload this page.
+        </div>
+        <div class="actions">
+          <button type="button" id="start-btn">Start / Restart</button>
+          <button type="button" id="pause-btn">Pause</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const bust = Date.now();
+      document.write('<script src="./levels.js?t=' + bust + '"><\/script>');
+      document.write('<script src="./game.js?t=' + bust + '"><\/script>');
+    </script>
+  </body>
+</html>
