@@ -11,7 +11,7 @@ const pixel = Press_Start_2P({
 
 export const metadata: Metadata = {
   title: "arr_cade",
-  description: "Mini arcade games from arrcole. Cabinets are empty for now.",
+  description: "Mini arcade games from arrcole. Cabinet 01 is Sky Pilot.",
 };
 
 export default function ArrCadeLayout({ children }: { children: ReactNode }) {

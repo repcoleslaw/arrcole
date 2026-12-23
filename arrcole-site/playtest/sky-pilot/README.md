@@ -1,6 +1,6 @@
 # Sky Pilot — local playtest
 
-This folder is a standalone playtest of the first arr_cade game. It is not wired into the website yet.
+This folder is the Sky Pilot game used by `/arr_cade` cabinet 01. The live site reads `levels.js` and `game.js` from here.
 
 ## Run it
 
