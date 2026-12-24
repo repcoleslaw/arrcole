@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
   outputFileTracingIncludes: {
     "/sky-pilot/[file]": ["./playtest/sky-pilot/game.js", "./playtest/sky-pilot/levels.js"],
+    "/alien-outpost/[file]": [
+      "./playtest/alien-outpost/game.js",
+      "./playtest/alien-outpost/config.js",
+    ],
   },
 };
 

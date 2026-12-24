@@ -1,6 +1,6 @@
 # Alien Outpost — local playtest
 
-This folder is a standalone playtest of the second arr_cade game. It is not wired into the website yet.
+This folder is the Alien Outpost game used by `/arr_cade` cabinet 02. The live site reads `config.js` and `game.js` from here.
 
 ## Run it
 
