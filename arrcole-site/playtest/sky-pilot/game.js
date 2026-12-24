@@ -11,6 +11,12 @@
   const keys = new Set();
   let lastTs = 0;
   let state = makeState();
+  let touchPlay = false;
+  const touchRoot = document.getElementById("touch-controls");
+  const dpad = document.getElementById("dpad");
+  const fireBtn = document.getElementById("fire-btn");
+  const touchPauseBtn = document.getElementById("touch-pause-btn");
+  const MOVE_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 
   function cfg() {
     return window.SKY_PILOT;
@@ -619,11 +625,11 @@
     }
 
     if (state.mode === "title") {
-      drawOverlay("SKY PILOT", "PRESS ENTER OR SPACE");
+      drawOverlay("SKY PILOT", touchPlay ? "TAP START OR FIRE" : "PRESS ENTER OR SPACE");
     } else if (state.mode === "paused") {
-      drawOverlay("PAUSED", "PRESS P TO RESUME");
+      drawOverlay("PAUSED", touchPlay ? "TAP PAUSE TO RESUME" : "PRESS P TO RESUME");
     } else if (state.mode === "dead") {
-      drawOverlay("SHIP DOWN", "PRESS ENTER TO RETRY");
+      drawOverlay("SHIP DOWN", touchPlay ? "TAP START TO RETRY" : "PRESS ENTER TO RETRY");
     } else if (state.mode === "won") {
       drawOverlay("CAMPAIGN CLEAR", "SCORE " + state.score);
     }
@@ -658,17 +664,165 @@
   });
   window.addEventListener("keyup", (ev) => keys.delete(ev.key));
 
-  startBtn.addEventListener("mousedown", (ev) => ev.preventDefault());
-  pauseBtn.addEventListener("mousedown", (ev) => ev.preventDefault());
-  startBtn.addEventListener("click", () => {
-    startRun();
-    canvas.focus();
-  });
-  pauseBtn.addEventListener("click", () => {
-    togglePause();
-    canvas.focus();
-  });
+  function needsTouchControls() {
+    return (
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(hover: none)").matches
+    );
+  }
+
+  function enableTouchControls() {
+    if (!touchRoot || touchPlay) return;
+    touchPlay = true;
+    touchRoot.hidden = false;
+    document.documentElement.classList.add("touch-play");
+    window.dispatchEvent(new Event("resize"));
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  }
+
+  function clearMoveKeys() {
+    MOVE_KEYS.forEach((key) => keys.delete(key));
+    if (dpad) {
+      dpad.querySelectorAll(".dpad-btn").forEach((btn) => {
+        btn.classList.remove("is-held");
+      });
+    }
+  }
+
+  function setMoveFromPoint(clientX, clientY) {
+    if (!dpad) return;
+    const rect = dpad.getBoundingClientRect();
+    const dx = clientX - (rect.left + rect.width / 2);
+    const dy = clientY - (rect.top + rect.height / 2);
+    const dead = Math.min(rect.width, rect.height) * 0.16;
+    clearMoveKeys();
+    if (Math.hypot(dx, dy) < dead) return;
+    const dirs = [];
+    if (dy < -dead * 0.28) dirs.push("ArrowUp");
+    if (dy > dead * 0.28) dirs.push("ArrowDown");
+    if (dx < -dead * 0.28) dirs.push("ArrowLeft");
+    if (dx > dead * 0.28) dirs.push("ArrowRight");
+    let chosen = dirs;
+    if (Math.abs(dx) > Math.abs(dy) * 2.2) {
+      chosen = dirs.filter((key) => key === "ArrowLeft" || key === "ArrowRight");
+    } else if (Math.abs(dy) > Math.abs(dx) * 2.2) {
+      chosen = dirs.filter((key) => key === "ArrowUp" || key === "ArrowDown");
+    }
+    chosen.forEach((key) => {
+      keys.add(key);
+      const btn = dpad.querySelector('[data-key="' + key + '"]');
+      if (btn) btn.classList.add("is-held");
+    });
+  }
+
+  function setFire(on) {
+    if (on) keys.add(" ");
+    else keys.delete(" ");
+    if (fireBtn) fireBtn.classList.toggle("is-held", on);
+  }
+
+  function releaseTouchInput() {
+    clearMoveKeys();
+    setFire(false);
+  }
+
+  function tryStartFromTouch() {
+    if (state.mode === "title" || state.mode === "dead" || state.mode === "won") {
+      startRun();
+    }
+  }
+
+  if (startBtn) {
+    startBtn.addEventListener("mousedown", (ev) => ev.preventDefault());
+    startBtn.addEventListener("click", () => {
+      startRun();
+      canvas.focus();
+      startBtn.blur();
+    });
+  }
+  if (pauseBtn) {
+    pauseBtn.addEventListener("mousedown", (ev) => ev.preventDefault());
+    pauseBtn.addEventListener("click", () => {
+      togglePause();
+      canvas.focus();
+    });
+  }
+  if (touchPauseBtn) {
+    touchPauseBtn.addEventListener("mousedown", (ev) => ev.preventDefault());
+    touchPauseBtn.addEventListener("click", () => {
+      togglePause();
+      canvas.focus();
+    });
+  }
+
   canvas.addEventListener("click", () => canvas.focus());
+  canvas.addEventListener("pointerdown", (ev) => {
+    canvas.focus();
+    if (ev.pointerType === "touch" || ev.pointerType === "pen") {
+      enableTouchControls();
+      tryStartFromTouch();
+    }
+  });
+
+  if (dpad) {
+    const onDpad = (ev) => {
+      ev.preventDefault();
+      enableTouchControls();
+      dpad.setPointerCapture(ev.pointerId);
+      setMoveFromPoint(ev.clientX, ev.clientY);
+    };
+    dpad.addEventListener("pointerdown", onDpad);
+    dpad.addEventListener("pointermove", (ev) => {
+      if (!dpad.hasPointerCapture(ev.pointerId)) return;
+      ev.preventDefault();
+      setMoveFromPoint(ev.clientX, ev.clientY);
+    });
+    const endDpad = (ev) => {
+      if (dpad.hasPointerCapture(ev.pointerId)) {
+        dpad.releasePointerCapture(ev.pointerId);
+      }
+      clearMoveKeys();
+    };
+    dpad.addEventListener("pointerup", endDpad);
+    dpad.addEventListener("pointercancel", endDpad);
+    dpad.addEventListener("lostpointercapture", () => clearMoveKeys());
+    dpad.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  }
+
+  if (fireBtn) {
+    fireBtn.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      enableTouchControls();
+      fireBtn.setPointerCapture(ev.pointerId);
+      setFire(true);
+      tryStartFromTouch();
+    });
+    const endFire = (ev) => {
+      if (fireBtn.hasPointerCapture(ev.pointerId)) {
+        fireBtn.releasePointerCapture(ev.pointerId);
+      }
+      setFire(false);
+    };
+    fireBtn.addEventListener("pointerup", endFire);
+    fireBtn.addEventListener("pointercancel", endFire);
+    fireBtn.addEventListener("lostpointercapture", () => setFire(false));
+    fireBtn.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  }
+
+  if (needsTouchControls()) enableTouchControls();
+  window.addEventListener(
+    "pointerdown",
+    (ev) => {
+      if (ev.pointerType === "touch" || ev.pointerType === "pen") {
+        enableTouchControls();
+      }
+    },
+    { passive: true }
+  );
+  window.addEventListener("blur", releaseTouchInput);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) releaseTouchInput();
+  });
 
   window.SKY_PILOT_DEBUG = {
     getState: () => state,
