@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alien Outpost</title>
+    <style>
+      :root {
+        --ink: #111111;
+        --paper: #f3f0e6;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Courier New", ui-monospace, monospace;
+      }
+      .wrap {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 0.65rem;
+        gap: 0.55rem;
+      }
+      .stage {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        place-items: center;
+      }
+      canvas {
+        display: block;
+        background: #1a1a1a;
+        border: 4px solid var(--ink);
+        image-rendering: pixelated;
+        outline: none;
+        cursor: crosshair;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+      }
+      button {
+        appearance: none;
+        border: 3px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        padding: 0.4rem 0.65rem;
+        font: inherit;
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible {
+        background: var(--ink);
+        color: var(--paper);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="stage">
+        <canvas id="game" width="720" height="540" tabindex="0"></canvas>
+      </div>
+      <div class="bar">
+        <span>CLICK PLACE / UPGRADE · N NEXT WAVE · P PAUSE</span>
+        <span>
+          <button type="button" id="start-btn">Start / Restart</button>
+          <button type="button" id="pause-btn">Pause</button>
+          <button type="button" id="wave-btn">Next Wave</button>
+        </span>
+      </div>
+    </div>
+    <script>
+      function fitCanvas() {
+        const stage = document.querySelector(".stage");
+        const canvas = document.getElementById("game");
+        const scale = Math.min(stage.clientWidth / 720, stage.clientHeight / 540);
+        canvas.style.width = Math.floor(720 * scale) + "px";
+        canvas.style.height = Math.floor(540 * scale) + "px";
+      }
+      window.addEventListener("resize", fitCanvas);
+      fitCanvas();
+    </script>
+    <script src="/alien-outpost/config.js"></script>
+    <script src="/alien-outpost/game.js"></script>
+  </body>
+</html>
