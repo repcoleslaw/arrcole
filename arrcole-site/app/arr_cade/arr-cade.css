@@ -143,6 +143,25 @@
   background: var(--arr-paper);
 }
 
+@media (max-width: 640px) {
+  .arr-cade-inner {
+    padding: 1.25rem 0.85rem 2rem;
+  }
+
+  .arr-cade-play {
+    margin-right: 6px;
+  }
+
+  .arr-cade-play-frame {
+    height: min(88dvh, 46rem);
+  }
+
+  .arr-cade-play-close {
+    min-height: 2.5rem;
+    padding: 0.45rem 0.7rem;
+  }
+}
+
 .arr-cade-cabinet {
   display: flex;
   flex-direction: column;

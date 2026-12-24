@@ -18,6 +18,7 @@ Open [http://localhost:4173](http://localhost:4173).
 - Fire: hold Space
 - Pause: P
 - Start / restart: Enter, Space, or the buttons under the cabinet
+- Touch devices without a keyboard: on-screen D-pad on the left, fire button on the right. Tap the canvas, Start, or Fire to begin.
 
 ## Design levels
 

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Sky Pilot — local playtest</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23111'/><rect x='7' y='2' width='2' height='12' fill='%23f3f0e6'/><rect x='2' y='7' width='12' height='2' fill='%23f3f0e6'/></svg>" />
     <link rel="stylesheet" href="./styles.css" />
@@ -26,25 +26,78 @@
         <div class="bezel">
           <canvas id="game" width="480" height="720" tabindex="0"></canvas>
         </div>
+        <div class="touch-controls" id="touch-controls" hidden>
+          <div class="dpad" id="dpad" role="group" aria-label="Directional pad">
+            <button type="button" class="dpad-btn dpad-up" data-key="ArrowUp" aria-label="Move up">▲</button>
+            <button type="button" class="dpad-btn dpad-left" data-key="ArrowLeft" aria-label="Move left">◀</button>
+            <button type="button" class="dpad-btn dpad-right" data-key="ArrowRight" aria-label="Move right">▶</button>
+            <button type="button" class="dpad-btn dpad-down" data-key="ArrowDown" aria-label="Move down">▼</button>
+          </div>
+          <div class="touch-side">
+            <button type="button" class="touch-pause" id="touch-pause-btn">Pause</button>
+            <button type="button" class="fire-btn" id="fire-btn" aria-label="Fire">FIRE</button>
+          </div>
+        </div>
+        <div class="actions cabinet-actions">
+          <button type="button" id="start-btn">Start / Restart</button>
+          <button type="button" id="pause-btn">Pause</button>
+        </div>
         <footer class="footer">
-          <span>ARROWS / WASD MOVE</span>
-          <span>SPACE FIRE</span>
+          <span class="kbd-help">ARROWS / WASD MOVE</span>
+          <span class="touch-help">D-PAD MOVE</span>
+          <span class="kbd-help">SPACE FIRE</span>
+          <span class="touch-help">FIRE BUTTON</span>
         </footer>
       </article>
 
       <section class="help">
-        <div>P pauses. Enter or Space starts. Shoot HP, DMG, and WPN crates.</div>
+        <div>
+          Keyboard: arrows or WASD to move, hold Space to fire, P to pause.
+          Touch: use the D-pad on the left and the fire button on the right.
+          Enter, Space, or Start begins a run. Shoot HP, DMG, and WPN crates.
+        </div>
         <div>
           Level length, boss types, and environments live in
           <code>levels.js</code>. Edit that file and reload this page.
         </div>
-        <div class="actions">
-          <button type="button" id="start-btn">Start / Restart</button>
-          <button type="button" id="pause-btn">Pause</button>
-        </div>
       </section>
     </main>
 
+    <script>
+      function fitCanvas() {
+        const canvas = document.getElementById("game");
+        const touch = document.documentElement.classList.contains("touch-play");
+        if (!touch) {
+          canvas.style.width = "";
+          canvas.style.height = "";
+          return;
+        }
+        canvas.style.width = "";
+        canvas.style.height = "";
+        const bezel = document.querySelector(".bezel");
+        const controls = document.getElementById("touch-controls");
+        const actions = document.querySelector(".cabinet-actions");
+        const landscape = window.matchMedia("(orientation: landscape) and (max-height: 540px)").matches;
+        const maxW = Math.max(140, bezel.clientWidth - 12);
+        let maxH;
+        if (landscape) {
+          maxH = Math.max(140, bezel.clientHeight - 8);
+        } else {
+          const below =
+            (controls && !controls.hidden ? controls.getBoundingClientRect().height : 0) +
+            (actions ? actions.getBoundingClientRect().height : 0) +
+            28;
+          maxH = Math.max(160, window.innerHeight - bezel.getBoundingClientRect().top - below);
+        }
+        const scale = Math.min(maxW / 480, maxH / 720, 1);
+        canvas.style.width = Math.floor(480 * scale) + "px";
+        canvas.style.height = Math.floor(720 * scale) + "px";
+      }
+      window.addEventListener("resize", fitCanvas);
+      window.addEventListener("orientationchange", fitCanvas);
+      document.addEventListener("DOMContentLoaded", fitCanvas);
+      fitCanvas();
+    </script>
     <script>
       const bust = Date.now();
       document.write('<script src="./levels.js?t=' + bust + '"><\/script>');
