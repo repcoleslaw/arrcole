@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alien Outpost — local playtest</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23111'/><rect x='7' y='2' width='2' height='12' fill='%23f3f0e6'/><rect x='2' y='7' width='12' height='2' fill='%23f3f0e6'/></svg>" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <p class="kicker">arr_cade · cabinet 02 · local playtest</p>
+      <h1>ALIEN OUTPOST</h1>
+      <p class="lede">
+        A tower defense stand. Place turrets beside a newly generated path, earn
+        cash from each alien you drop, then after every wave click a tower and
+        send it down a rapid, heavy, or elemental skill tree. This build is for
+        tuning before the game is added to the site.
+      </p>
+      <div class="rule" aria-hidden="true"></div>
+
+      <article class="cabinet" aria-label="Alien Outpost playtest cabinet">
+        <header class="marquee">
+          <span>CAB 02</span>
+          <span>ALIEN OUTPOST</span>
+        </header>
+        <div class="bezel">
+          <canvas id="game" width="720" height="540" tabindex="0"></canvas>
+        </div>
+        <footer class="footer">
+          <span>CLICK PLACE / UPGRADE</span>
+          <span>N NEXT WAVE</span>
+        </footer>
+      </article>
+
+      <section class="help">
+        <div>
+          Click empty ground to place a turret. After a wave, click a tower to
+          open its skill tree. P pauses. Enter or Space starts. N starts the
+          next wave.
+        </div>
+        <div>
+          Lives, cash, alien types, waves, and upgrade costs live in
+          <code>config.js</code>. Edit that file and reload this page.
+        </div>
+        <div class="actions">
+          <button type="button" id="start-btn">Start / Restart</button>
+          <button type="button" id="pause-btn">Pause</button>
+          <button type="button" id="wave-btn">Next Wave</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const bust = Date.now();
+      document.write('<script src="./config.js?t=' + bust + '"><\/script>');
+      document.write('<script src="./game.js?t=' + bust + '"><\/script>');
+    </script>
+  </body>
+</html>
